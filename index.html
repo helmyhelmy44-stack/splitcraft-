@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f19">
+    <title>SplitCraft - محرك تقسيم المحتوى الذكي</title>
+    <meta name="description" content="حول مقالاتك الطويلة إلى منشورات قصيرة مخصصة لـ X، LinkedIn، وInstagram">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b0f19'/%3E%3Crect x='5' y='5' width='90' height='90' rx='18' fill='%23151c2c' stroke='%233b82f6' stroke-width='2'/%3E%3Cpath d='M55 20 L35 50 H50 L45 80 L70 45 H52 L60 20Z' fill='%2360a5fa'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" id="appleIcon" href="">
+    <link rel="manifest" id="dynamicManifest" href="">
+    <meta property="og:title" content="SplitCraft - محرك تقسيم المحتوى الذكي">
+    <meta property="og:description" content="حول نصوصك الطويلة إلى محتوى ينتشر على وسائل التواصل">
+    <style>
+        :root { --bg-color: #0b0f19; --card-bg: #151c2c; --accent-color: #3b82f6; --accent-glow: #60a5fa; --text-color: #f3f4f6; --text-secondary: #9ca3af; --success: #10b981; --danger: #ef4444; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 8%; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--accent-glow); display: flex; align-items: center; gap: 10px; }
+        .logo svg { width: 38px; height: 38px; filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.4)); }
+        .install-btn { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 0.9rem; display: none; transition: all 0.3s ease; animation: pulse 2s infinite; }
+        .install-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(59, 130, 246, 0.4); }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); } 50% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); } }
+        .hero { text-align: center; padding: 40px 20px 20px; max-width: 800px; margin: 0 auto; }
+        .hero h1 { font-size: 2.2rem; margin-bottom: 15px; background: linear-gradient(90deg, #ffffff, var(--accent-glow)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { color: var(--text-secondary); font-size: 1rem; line-height: 1.6; }
+        .workspace { max-width: 800px; margin: 0 auto 30px; width: 90%; background: var(--card-bg); padding: 25px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 10px; font-weight: bold; color: var(--text-color); }
+        textarea { width: 100%; height: 160px; background-color: var(--bg-color); border: 1px solid #2d3748; border-radius: 10px; color: white; padding: 15px; font-size: 1rem; resize: vertical; font-family: inherit; transition: border-color 0.3s; }
+        textarea:focus { outline: none; border-color: var(--accent-color); }
+        .char-counter { text-align: left; font-size: 0.8rem; color: var(--text-secondary); margin-top: 5px; }
+        .char-counter.warning { color: var(--danger); }
+        .action-btn { width: 100%; margin-top: 15px; padding: 16px; background: linear-gradient(135deg, var(--accent-color), #2563eb); color: white; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .action-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3); }
+        .action-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .action-btn .spinner { display: none; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; margin-left: 10px; vertical-align: middle; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .results-container { display: none; margin-top: 30px; gap: 20px; flex-direction: column; }
+        .result-card { background: var(--bg-color); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; padding: 22px; position: relative; transition: transform 0.3s, border-color 0.3s; }
+        .result-card:hover { transform: translateY(-3px); border-color: rgba(59, 130, 246, 0.3); }
+        .result-card h3 { margin-top: 0; color: var(--accent-glow); font-size: 1.15rem; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .platform-badge { font-size: 0.75rem; background: rgba(59, 130, 246, 0.15); color: var(--accent-glow); padding: 3px 10px; border-radius: 20px; margin-right: auto; }
+        .copy-btn { position: absolute; top: 18px; left: 18px; background: rgba(255, 255, 255, 0.08); color: white; border: 1px solid rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: all 0.3s; display: flex; align-items: center; gap: 6px; }
+        .copy-btn:hover { background: var(--accent-color); border-color: var(--accent-color); }
+        .copy-btn.copied { background: var(--success); border-color: var(--success); }
+        .result-content { color: #d1d5db; line-height: 1.7; white-space: pre-line; font-size: 0.95rem; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); }
+        .char-limit { font-size: 0.75rem; color: var(--text-secondary); margin-top: 8px; display: flex; justify-content: space-between; }
+        .char-limit .over { color: var(--danger); font-weight: bold; }
+        .char-limit .safe { color: var(--success); }
+        footer { margin-top: auto; background-color: #080b12; padding: 30px 20px; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+        .founder-card { display: inline-block; background: rgba(255, 255, 255, 0.02); padding: 18px 30px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.05); }
+        .founder-name { color: var(--accent-glow); font-weight: bold; font-size: 1rem; }
+        .contact-info { color: var(--text-secondary); font-size: 0.85rem; margin-top: 8px; }
+        .contact-info a { color: var(--text-color); text-decoration: none; transition: color 0.3s; }
+        .contact-info a:hover { color: var(--accent-glow); }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--success); color: white; padding: 14px 28px; border-radius: 12px; font-weight: bold; box-shadow: 0 10px 30px rgba(0,0,0,0.3); opacity: 0; transition: all 0.4s ease; z-index: 1000; }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        @media (max-width: 600px) { header { padding: 15px 5%; } .hero h1 { font-size: 1.6rem; } .workspace { width: 95%; padding: 18px; } .copy-btn { position: static; margin-bottom: 12px; width: 100%; justify-content: center; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter></defs>
+                <rect width="100" height="100" rx="22" fill="#0b0f19"/>
+                <rect x="4" y="4" width="92" height="92" rx="20" fill="#151c2c" stroke="#3b82f6" stroke-width="2.5"/>
+                <path d="M58 18 L32 48 H50 L42 82 L72 46 H52 L62 18Z" fill="#60a5fa" filter="url(#glow)"/>
+                <path d="M56 22 L36 46 H52 L46 76 L68 44 H50 L58 22Z" fill="#93c5fd"/>
+            </svg>
+            <span>SplitCraft</span>
+        </div>
+        <button id="installAppBtn" class="install-btn">📲 تثبيت التطبيق</button>
+    </header>
+    <section class="hero">
+        <h1>حول مقالاتك ونصوصك الطويلة إلى محتوى ينتشر</h1>
+        <p>قم بتفكيك مقالك إلى منشورات قصيرة مخصصة لـ X، LinkedIn، وInstagram في ثوانٍ معدودة.</p>
+    </section>
+    <main class="workspace">
+        <div class="input-group">
+            <label for="inputText">أدخل النص الطويل هنا:</label>
+            <textarea id="inputText" placeholder="ضع النص هنا لنقوم بتقسيمه وتحويله لبث زاخم على وسائل التواصل..." maxlength="5000"></textarea>
+            <div class="char-counter" id="charCounter">0 / 5000</div>
+        </div>
+        <button class="action-btn" id="generateBtn" onclick="processText()">🚀 ابدأ التقسيم الذكي<span class="spinner" id="btnSpinner"></span></button>
+        <div class="results-container" id="resultsArea">
+            <div class="result-card">
+                <h3>🐦 منشور منصة X<span class="platform-badge">280 حرف</span></h3>
+                <button class="copy-btn" onclick="copyText('resX', this)">📋 نسخ</button>
+                <div class="result-content" id="resX"></div>
+                <div class="char-limit" id="limitX"></div>
+            </div>
+            <div class="result-card">
+                <h3>💼 منشور LinkedIn<span class="platform-badge">3000 حرف</span></h3>
+                <button class="copy-btn" onclick="copyText('resLinkedIn', this)">📋 نسخ</button>
+                <div class="result-content" id="resLinkedIn"></div>
+                <div class="char-limit" id="limitLinkedIn"></div>
+            </div>
+            <div class="result-card">
+                <h3>📸 منشور Instagram<span class="platform-badge">2200 حرف</span></h3>
+                <button class="copy-btn" onclick="copyText('resInsta', this)">📋 نسخ</button>
+                <div class="result-content" id="resInsta"></div>
+                <div class="char-limit" id="limitInsta"></div>
+            </div>
+        </div>
+    </main>
+    <footer>
+        <div class="founder-card">
+            <div class="founder-name">المؤسس والمطور: حلمي مهدي حسين</div>
+            <div class="contact-info">📧 <a href="mailto:helmy.helmy44@gmail.com">helmy.helmy44@gmail.com</a> | 📞 <a href="tel:0201284816351">+20 1284816351</a></div>
+        </div>
+        <p style="color: #4b5563; font-size: 0.8rem; margin-top: 15px;">&copy; 2026 SplitCraft. جميع الحقوق محفوظة.</p>
+    </footer>
+    <div class="toast" id="toast">✅ تم النسخ بنجاح!</div>
+    <script>
+        (function(){
+            function generateIcon(size){
+                const c=document.createElement('canvas');c.width=size;c.height=size;
+                const x=c.getContext('2d');
+                x.fillStyle='#0b0f19';x.beginPath();x.roundRect(0,0,size,size,size*0.22);x.fill();
+                x.fillStyle='#151c2c';x.strokeStyle='#3b82f6';x.lineWidth=size*0.025;
+                x.beginPath();x.roundRect(size*0.04,size*0.04,size*0.92,size*0.92,size*0.20);x.fill();x.stroke();
+                x.fillStyle='#60a5fa';x.shadowColor='#3b82f6';x.shadowBlur=size*0.08;
+                x.beginPath();x.moveTo(size*0.58,size*0.18);x.lineTo(size*0.32,size*0.48);x.lineTo(size*0.50,size*0.48);x.lineTo(size*0.42,size*0.82);x.lineTo(size*0.72,size*0.46);x.lineTo(size*0.52,size*0.46);x.lineTo(size*0.62,size*0.18);x.closePath();x.fill();
+                x.shadowBlur=0;x.fillStyle='#93c5fd';
+                x.beginPath();x.moveTo(size*0.56,size*0.22);x.lineTo(size*0.36,size*0.46);x.lineTo(size*0.52,size*0.46);x.lineTo(size*0.46,size*0.76);x.lineTo(size*0.68,size*0.44);x.lineTo(size*0.50,size*0.44);x.lineTo(size*0.58,size*0.22);x.closePath();x.fill();
+                return c.toDataURL('image/png');
+            }
+            const i192=generateIcon(192),i512=generateIcon(512);
+            document.getElementById('appleIcon').href=i192;
+            const m={name:'SplitCraft - محرك تقسيم المحتوى',short_name:'SplitCraft',start_url:'/',display:'standalone',background_color:'#0b0f19',theme_color:'#0b0f19',orientation:'portrait',icons:[{src:i192,sizes:'192x192',type:'image/png'},{src:i512,sizes:'512x512',type:'image/png'}]};
+            document.getElementById('dynamicManifest').href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/json'}));
+        })();
+        const swCode=`const CACHE_NAME='splitcraft-v1';const urlsToCache=['/'];self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(urlsToCache)))});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});`;
+        if('serviceWorker' in navigator){navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode],{type:'application/javascript'}))).catch(()=>{});}
+        let deferredPrompt;const installBtn=document.getElementById('installAppBtn');
+        window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installBtn.style.display='block';});
+        installBtn.addEventListener('click',async()=>{if(!deferredPrompt)return;installBtn.style.display='none';deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;});
+        window.addEventListener('appinstalled',()=>{installBtn.style.display='none';deferredPrompt=null;});
+        const inputText=document.getElementById('inputText'),charCounter=document.getElementById('charCounter');
+        inputText.addEventListener('input',()=>{const len=inputText.value.length;charCounter.textContent=`${len} / 5000`;charCounter.classList.toggle('warning',len>4500);});
+        function processText(){const text=inputText.value.trim(),btn=document.getElementById('generateBtn'),spinner=document.getElementById('btnSpinner'),resultsArea=document.getElementById('resultsArea');if(!text){showToast('⚠️ برجاء إدخال نص أولاً!',true);return;}btn.disabled=true;spinner.style.display='inline-block';btn.childNodes[0].textContent='⏳ جاري التفكيك الذكي... ';setTimeout(()=>{const sentences=text.split(/(?<=[.?!])\s+/).filter(s=>s.trim().length>0);const xContent=generateXPost(text,sentences);document.getElementById('resX').textContent=xContent;updateCharLimit('limitX',xContent,280);const linkedContent=generateLinkedInPost(text,sentences);document.getElementById('resLinkedIn').textContent=linkedContent;updateCharLimit('limitLinkedIn',linkedContent,3000);const instaContent=generateInstaPost(text,sentences);document.getElementById('resInsta').textContent=instaContent;updateCharLimit('limitInsta',instaContent,2200);resultsArea.style.display='flex';resultsArea.scrollIntoView({behavior:'smooth',block:'start'});btn.disabled=false;spinner.style.display='none';btn.childNodes[0].textContent='🚀 ابدأ التقسيم الذكي ';},1500);}
+        function generateXPost(text,sentences){const hook=sentences[0]||text.substring(0,100),body=sentences[1]||text.substring(100,200),hashtag=extractHashtag(text)||'#محتوى #تسويق';let post=`🧵 ${hook}\n\n${body}\n\n${hashtag}`;if(post.length>270)post=`${hook.substring(0,240)}...\n\n${hashtag}`;return post;}
+        function generateLinkedInPost(text,sentences){const excerpt=text.substring(0,200),points=sentences.slice(0,3).map(s=>`• ${s.substring(0,80)}${s.length>80?'...':''}`).join('\n');return `💡 إضاءة مهمة:\n\n${excerpt}...\n\n📌 أهم النقاط:\n${points||'• التخطيط الفعال\n• التنفيذ الذكي\n• الاستمرارية'}\n\nما رأيكم؟ شاركوني في التعليقات! 👇\n#SplitCraft #ريادة_الأعمال`;}
+        function generateInstaPost(text,sentences){const hook='✨ لا تدع هذا يفوتك!',body=text.substring(0,300),hashtag=extractHashtag(text)||'#ابداع #ذكاء_اصطناعي #صناعة_المحتوى #SplitCraft';return `${hook}\n\n${body}${text.length>300?'...':''}\n\n👇 احفظ المنشور لترجع له لاحقاً! ❤️\n.\n.\n${hashtag}`;}
+        function extractHashtag(text){const hashtags=text.match(/#[\w\u0600-\u06FF]+/g);return hashtags?hashtags.slice(0,5).join(' '):null;}
+        function updateCharLimit(elementId,content,limit){const len=content.length,el=document.getElementById(elementId),status=len>limit?'over':'safe',icon=len>limit?'⚠️':'✅';el.innerHTML=`<span>${icon} ${len} حرف</span><span class="${status}">${status==='over'?'تجاوز الحد!':'ضمن الحد'}</span>`;}
+        function copyText(elementId,btn){const text=document.getElementById(elementId).textContent;navigator.clipboard.writeText(text).then(()=>{const original=btn.innerHTML;btn.innerHTML='✅ تم النسخ';btn.classList.add('copied');showToast('✅ تم نسخ النص بنجاح!');setTimeout(()=>{btn.innerHTML=original;btn.classList.remove('copied');},2000);});}
+        function showToast(msg,isError){const toast=document.getElementById('toast');toast.textContent=msg;toast.style.background=isError?'var(--danger)':'var(--success)';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),3000);}
+    </script>
+</body>
+</html>
